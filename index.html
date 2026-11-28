@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Kalkulator Usia</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body {
+      margin: 0; background: #f1f5f9; color: #1e293b;
+      display: flex; justify-content: center; padding: 16px;
+    }
+    .app-container {
+      width: 100%; max-width: 440px; background: #ffffff;
+      border-radius: 20px; padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 6px; color: #0f766e; text-align: center; }
+    p.subtitle { font-size: 0.85rem; color: #64748b; text-align: center; margin: 0 0 20px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input[type="date"] {
+      width: 100%; padding: 12px; border: 1.5px solid #cbd5e1;
+      border-radius: 12px; font-size: 1rem; margin-bottom: 16px; background: #fff;
+    }
+    button {
+      width: 100%; padding: 14px; background: #0f766e; color: #fff;
+      border: none; border-radius: 12px; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    button:active { background: #115e59; }
+    #installBtn {
+      display: none; margin-top: 10px; background: #0284c7;
+    }
+    .result-box {
+      margin-top: 22px; display: none; animation: fadeIn 0.3s ease;
+    }
+    .main-age {
+      background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 14px;
+      padding: 16px; text-align: center; margin-bottom: 14px;
+    }
+    .main-age h2 { margin: 0; font-size: 1.35rem; color: #0f766e; }
+    .grid-info {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .card {
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 12px;
+    }
+    .card span { display: block; font-size: 0.78rem; color: #64748b; }
+    .card strong { font-size: 1rem; color: #0f172a; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <h1>Kalkulator Usia</h1>
+    <p class="subtitle">Hitung usia akurat hingga hari & ulang tahun berikutnya</p>
+
+    <label for="birthDate">Tanggal Lahir</label>
+    <input type="date" id="birthDate" />
+
+    <label for="targetDate">Hitung Sampai Tanggal</label>
+    <input type="date" id="targetDate" />
+
+    <button onclick="hitungUsia()">Hitung Usia Sekarang</button>
+    <button id="installBtn">📲 Instal Aplikasi ke HP</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="main-age">
+        <div style="font-size:0.8rem; color:#475569; margin-bottom:4px;">Usia Anda Saat Ini</div>
+        <h2 id="ageText">-</h2>
+      </div>
+      <div class="grid-info">
+        <div class="card"><span>Hari Kelahiran</span><strong id="birthDayName">-</strong></div>
+        <div class="card"><span>Ulang Tahun Berikutnya</span><strong id="nextBday">-</strong></div>
+        <div class="card"><span>Total Bulan</span><strong id="totalMonths">-</strong></div>
+        <div class="card"><span>Total Hari Hidup</span><strong id="totalDays">-</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const todayObj = new Date();
+    const yyyy = todayObj.getFullYear();
+    const mm = String(todayObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(todayObj.getDate()).padStart(2, '0');
+    document.getElementById('targetDate').value = `${yyyy}-${mm}-${dd}`;
+
+    function hitungUsia() {
+      const birthVal = document.getElementById('birthDate').value;
+      const targetVal = document.getElementById('targetDate').value;
+
+      if (!birthVal || !targetVal) {
+        alert('Silakan pilih tanggal lahir terlebih dahulu.');
+        return;
+      }
+
+      const [bY, bM, bD] = birthVal.split('-').map(Number);
+      const [tY, tM, tD] = targetVal.split('-').map(Number);
+
+      const birth = new Date(bY, bM - 1, bD);
+      const target = new Date(tY, tM - 1, tD);
+
+      if (birth > target) {
+        alert('Tanggal lahir tidak boleh melebihi tanggal perhitungan.');
+        return;
+      }
+
+      let years = tY - bY;
+      let months = tM - bM;
+      let days = tD - bD;
+
+      if (days < 0) {
+        const daysInPrevMonth = new Date(tY, tM - 1, 0).getDate();
+        days += daysInPrevMonth;
+        months -= 1;
+      }
+
+      if (months < 0) {
+        months += 12;
+        years -= 1;
+      }
+
+      const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const hariLahir = namaHari[birth.getDay()];
+
+      const diffMs = target - birth;
+      const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const totalMonths = years * 12 + months;
+
+      let nextBirthday = new Date(tY, bM - 1, bD);
+      if (nextBirthday < target) {
+        nextBirthday.setFullYear(tY + 1);
+      }
+      const daysToNext = Math.ceil((nextBirthday - target) / (1000 * 60 * 60 * 24));
+
+      document.getElementById('ageText').textContent = `${years} Tahun, ${months} Bulan, ${days} Hari`;
+      document.getElementById('birthDayName').textContent = hariLahir;
+      document.getElementById('nextBday').textContent = daysToNext === 0 ? 'Hari Ini!' : `${daysToNext} Hari Lagi`;
+      document.getElementById('totalMonths').textContent = `${totalMonths.toLocaleString('id-ID')} Bulan`;
+      document.getElementById('totalDays').textContent = `${totalDays.toLocaleString('id-ID')} Hari`;
+
+      document.getElementById('resultBox').style.display = 'block';
+    }
+
+    // Daftarkan Service Worker untuk mode Offline
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    // Tangkap event instalasi PWA di Android
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
